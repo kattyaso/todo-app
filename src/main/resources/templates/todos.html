@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<!-- th:* 属性がThymeleafのテンプレート構文 -->
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todoアプリ</title>
+    <!-- BootstrapのCDN（スタイリング用） -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* 完了済みのTodoは打ち消し線＋グレーで表示 */
+        .completed-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="container py-5" style="max-width: 700px;">
+
+    <h1 class="mb-4 fw-bold">📝 Todoリスト</h1>
+
+    <!-- ─── 新規作成フォーム ─────────────────────────────── -->
+    <!-- th:action: サーバーへの送信先URL（Thymeleafがコンテキストパスを自動付与） -->
+    <!-- th:object: フォームと紐付けるオブジェクト（コントローラーで渡した newTodo） -->
+    <form th:action="@{/todos}" th:object="${newTodo}" method="post" class="mb-4">
+        <div class="input-group">
+            <!-- th:field: フォームフィールドとオブジェクトのプロパティを紐付ける -->
+            <input type="text" th:field="*{title}"
+                   class="form-control form-control-lg"
+                   placeholder="新しいTodoを入力..."
+                   required>
+            <button type="submit" class="btn btn-primary btn-lg">追加</button>
+        </div>
+    </form>
+
+    <!-- ─── Todo一覧 ──────────────────────────────────────── -->
+    <div class="card shadow-sm">
+        <ul class="list-group list-group-flush">
+
+            <!-- todosが空の場合のメッセージ -->
+            <li th:if="${#lists.isEmpty(todos)}"
+                class="list-group-item text-center text-muted py-4">
+                Todoがありません。上のフォームから追加してください。
+            </li>
+
+            <!-- th:each: Javaのfor文に相当。todosリストを1件ずつ繰り返す -->
+            <li th:each="todo : ${todos}"
+                class="list-group-item d-flex align-items-center gap-3 py-3">
+
+                <!-- ─── 完了チェックボックス ─────────────────── -->
+                <!-- フォームでPOSTしてサーバー側で完了状態を切り替える -->
+                <form th:action="@{/todos/{id}/complete(id=${todo.id})}" method="post" class="m-0">
+                    <!-- th:checked: todo.completedがtrueならチェック済みにする -->
+                    <input type="checkbox"
+                           th:checked="${todo.completed}"
+                           onchange="this.form.submit()"
+                           class="form-check-input fs-5"
+                           style="cursor:pointer;">
+                </form>
+
+                <!-- ─── タイトル ──────────────────────────────── -->
+                <!-- th:classappend: 条件が真のときだけCSSクラスを追加する -->
+                <span th:text="${todo.title}"
+                      th:classappend="${todo.completed} ? 'completed-text' : ''"
+                      class="flex-grow-1 fs-6">タイトル</span>
+
+                <!-- ─── 作成日時 ───────────────────────────────── -->
+                <!-- #temporals.format: 日時を指定フォーマットで表示するユーティリティ -->
+                <small class="text-muted text-nowrap"
+                       th:text="${#temporals.format(todo.createdAt, 'MM/dd HH:mm')}">
+                    00/00 00:00
+                </small>
+
+                <!-- ─── 削除ボタン ─────────────────────────────── -->
+                <form th:action="@{/todos/{id}/delete(id=${todo.id})}" method="post" class="m-0">
+                    <button type="submit"
+                            class="btn btn-outline-danger btn-sm"
+                            onclick="return confirm('削除しますか？')">
+                        削除
+                    </button>
+                </form>
+
+            </li>
+        </ul>
+    </div>
+
+    <!-- ─── 件数サマリー ──────────────────────────────────── -->
+    <div class="mt-3 text-muted small" th:if="${!#lists.isEmpty(todos)}">
+        <!-- #lists.size: リストの件数を返すユーティリティ -->
+        全 <span th:text="${#lists.size(todos)}">0</span> 件 /
+        完了 <span th:text="${completedCount}">0</span> 件
+    </div>
+
+</div>
+
+</body>
+</html>

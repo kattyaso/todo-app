@@ -1,0 +1,8 @@
+# Dockerイメージに含めないファイル（ビルドを軽くする）
+target/
+.idea/
+.git/
+*.md
+*.cmd
+.DS_Store
+.mvn/wrapper/maven-wrapper.jar

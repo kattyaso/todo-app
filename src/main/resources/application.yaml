@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: todo
+
+  # ─── データソース設定（H2インメモリDB）────────────────────
+  datasource:
+    url: jdbc:h2:mem:tododb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  # ─── JPA / Hibernate 設定 ────────────────────────────────
+  jpa:
+    # アプリ起動時にDDL（テーブル定義）を自動生成する
+    hibernate:
+      ddl-auto: create-drop  # 起動時にテーブル作成、終了時に削除
+    show-sql: true           # 実行されたSQLをコンソールに出力（デバッグに便利）
+    properties:
+      hibernate:
+        format_sql: true     # SQLを整形して出力
+
+  # ─── H2コンソール設定 ─────────────────────────────────────
+  # ブラウザから http://localhost:8080/h2-console でDBを直接確認できる
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+# ─── サーバー設定 ────────────────────────────────────────────
+server:
+  port: 8080
